@@ -1,0 +1,1978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CivicConnect Mira-Bhayandar — Grievance Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f2ec;
+  --surface: #ffffff;
+  --deep: #0d1f2d;
+  --ink: #1a2e3d;
+  --mid: #4a6275;
+  --muted: #8fa4b4;
+  --border: #dde5ec;
+  --teal: #007b8a;
+  --teal-light: #e0f4f6;
+  --amber: #e07b39;
+  --amber-light: #fdf0e8;
+  --green: #2a7d4f;
+  --green-light: #e4f4ec;
+  --red: #c0392b;
+  --red-light: #fdecea;
+  --blue: #1a5fa8;
+  --blue-light: #e8f0fb;
+  --shadow: 0 2px 16px rgba(13,31,45,0.08);
+  --shadow-lg: 0 8px 40px rgba(13,31,45,0.14);
+  --radius: 14px;
+  --radius-sm: 8px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Outfit', sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ── SIDEBAR NAV ── */
+.layout { display: flex; min-height: 100vh; }
+
+.sidebar {
+  width: 260px;
+  background: var(--deep);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 50;
+  overflow-y: auto;
+  transition: transform 0.3s;
+}
+
+.sidebar-logo {
+  padding: 2rem 1.5rem 1.5rem;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.logo-icon {
+  width: 42px; height: 42px;
+  background: var(--teal);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.3rem;
+  margin-bottom: 0.75rem;
+}
+
+.logo-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: #fff;
+  line-height: 1.2;
+}
+
+.logo-sub {
+  font-size: 0.72rem;
+  color: rgba(255,255,255,0.4);
+  letter-spacing: 0.5px;
+  margin-top: 0.2rem;
+}
+
+.sidebar-nav { padding: 1.2rem 0.75rem; flex: 1; }
+
+.nav-section-label {
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.28);
+  padding: 0.6rem 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 8px;
+  color: rgba(255,255,255,0.55);
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+  margin-bottom: 0.15rem;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+}
+
+.nav-item:hover { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.85); }
+.nav-item.active { background: rgba(0,123,138,0.25); color: #fff; }
+.nav-item.active .nav-icon { color: var(--teal); }
+.nav-icon { font-size: 1rem; min-width: 1.2rem; }
+
+.sidebar-footer {
+  padding: 1rem 1.5rem;
+  border-top: 1px solid rgba(255,255,255,0.08);
+}
+
+.emergency-btn {
+  width: 100%;
+  background: rgba(192,57,43,0.2);
+  border: 1px solid rgba(192,57,43,0.4);
+  color: #ff8a80;
+  border-radius: 8px;
+  padding: 0.65rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+  transition: background 0.2s;
+}
+
+.emergency-btn:hover { background: rgba(192,57,43,0.35); }
+
+/* ── MAIN CONTENT ── */
+.main {
+  margin-left: 260px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── TOP BAR ── */
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 1rem 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+
+.topbar-left { display: flex; align-items: center; gap: 1rem; }
+
+.page-breadcrumb {
+  font-size: 0.82rem;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.page-breadcrumb span { color: var(--ink); font-weight: 600; }
+
+.topbar-right { display: flex; align-items: center; gap: 1rem; }
+
+.notif-btn {
+  position: relative;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.5rem 0.65rem;
+  cursor: pointer;
+  font-size: 1rem;
+  color: var(--mid);
+  transition: background 0.2s;
+}
+
+.notif-btn:hover { background: var(--bg); }
+
+.notif-dot {
+  position: absolute;
+  top: 5px; right: 5px;
+  width: 7px; height: 7px;
+  background: var(--amber);
+  border-radius: 50%;
+  border: 1.5px solid #fff;
+}
+
+.user-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 50px;
+  padding: 0.4rem 1rem 0.4rem 0.5rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.user-avatar {
+  width: 28px; height: 28px;
+  background: var(--teal);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.72rem;
+  color: #fff;
+  font-weight: 700;
+}
+
+/* ── PAGE VIEWS ── */
+.page { display: none; padding: 2rem; animation: fadeIn 0.3s ease; }
+.page.active { display: block; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ── DASHBOARD ── */
+.dash-header { margin-bottom: 1.8rem; }
+
+.dash-header h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.7rem;
+  font-weight: 800;
+  color: var(--deep);
+  letter-spacing: -0.5px;
+}
+
+.dash-header p { color: var(--mid); margin-top: 0.3rem; font-size: 0.9rem; }
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.4rem 1.5rem;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+}
+
+.stat-card.teal::before { background: var(--teal); }
+.stat-card.amber::before { background: var(--amber); }
+.stat-card.green::before { background: var(--green); }
+.stat-card.blue::before { background: var(--blue); }
+
+.stat-icon {
+  font-size: 1.5rem;
+  margin-bottom: 0.8rem;
+}
+
+.stat-value {
+  font-family: 'Syne', sans-serif;
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--deep);
+  line-height: 1;
+  margin-bottom: 0.3rem;
+}
+
+.stat-label { font-size: 0.8rem; color: var(--muted); font-weight: 500; }
+.stat-change { font-size: 0.75rem; margin-top: 0.5rem; font-weight: 600; }
+.stat-change.up { color: var(--green); }
+.stat-change.down { color: var(--red); }
+
+/* ── RECENT COMPLAINTS TABLE ── */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.section-title-sm {
+  font-family: 'Syne', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--deep);
+}
+
+.view-all-btn {
+  background: none;
+  border: none;
+  color: var(--teal);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex; align-items: center; gap: 0.3rem;
+}
+
+.complaints-table {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.table-head {
+  display: grid;
+  grid-template-columns: 80px 1fr 120px 100px 110px 80px;
+  gap: 1rem;
+  padding: 0.8rem 1.5rem;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.table-row {
+  display: grid;
+  grid-template-columns: 80px 1fr 120px 100px 110px 80px;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  align-items: center;
+  transition: background 0.15s;
+  cursor: pointer;
+}
+
+.table-row:last-child { border-bottom: none; }
+.table-row:hover { background: var(--bg); }
+
+.complaint-id {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--teal);
+  font-weight: 500;
+}
+
+.complaint-title { font-size: 0.88rem; font-weight: 500; color: var(--deep); }
+.complaint-sub { font-size: 0.75rem; color: var(--muted); }
+
+.category-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 50px;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.cat-sanitation { background: var(--amber-light); color: var(--amber); }
+.cat-water { background: var(--blue-light); color: var(--blue); }
+.cat-health { background: var(--red-light); color: var(--red); }
+.cat-roads { background: #f0e8ff; color: #6b21a8; }
+.cat-electricity { background: #fffbe8; color: #b45309; }
+.cat-other { background: var(--bg); color: var(--mid); }
+
+.priority-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.pri-high { color: var(--red); }
+.pri-medium { color: var(--amber); }
+.pri-low { color: var(--green); }
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.7rem;
+  border-radius: 50px;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.status-open { background: var(--red-light); color: var(--red); }
+.status-progress { background: var(--amber-light); color: var(--amber); }
+.status-resolved { background: var(--green-light); color: var(--green); }
+
+.status-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+.days-ago { font-size: 0.78rem; color: var(--muted); }
+
+/* MAP PLACEHOLDER */
+.map-placeholder {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 0.5rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-bottom: 2rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.map-grid {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 30px 30px;
+  opacity: 0.5;
+}
+
+.map-pin {
+  position: absolute;
+  font-size: 1.2rem;
+  animation: pulsePop 2s infinite;
+}
+
+@keyframes pulsePop {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+}
+
+.heat-dot {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0.25;
+}
+
+/* ── SUBMIT COMPLAINT FORM ── */
+.form-container {
+  max-width: 780px;
+}
+
+.form-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+}
+
+.form-card-header {
+  padding: 1.2rem 1.8rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.form-card-header h3 {
+  font-family: 'Syne', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--deep);
+}
+
+.form-card-header p { font-size: 0.8rem; color: var(--muted); margin-top: 0.1rem; }
+
+.step-number {
+  width: 28px; height: 28px;
+  background: var(--teal);
+  color: #fff;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.form-body { padding: 1.8rem; }
+
+.form-row { display: grid; gap: 1.2rem; margin-bottom: 1.2rem; }
+.form-row.two { grid-template-columns: 1fr 1fr; }
+.form-row.three { grid-template-columns: 1fr 1fr 1fr; }
+
+.form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+
+.form-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.required { color: var(--red); }
+
+.form-input, .form-select, .form-textarea {
+  width: 100%;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.9rem;
+  color: var(--ink);
+  background: var(--surface);
+  transition: border-color 0.2s, box-shadow 0.2s;
+  outline: none;
+}
+
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(0,123,138,0.1);
+}
+
+.form-input::placeholder, .form-textarea::placeholder { color: var(--muted); }
+
+.form-textarea { resize: vertical; min-height: 100px; }
+
+.form-select {
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238fa4b4' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  padding-right: 2.5rem;
+}
+
+/* CATEGORY SELECTOR */
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+}
+
+.cat-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem 0.5rem;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.2s;
+  background: var(--bg);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--mid);
+  text-align: center;
+}
+
+.cat-option:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-light); }
+.cat-option.selected { border-color: var(--teal); color: var(--teal); background: var(--teal-light); }
+.cat-option-icon { font-size: 1.5rem; }
+
+/* PRIORITY SELECTOR */
+.priority-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
+
+.pri-option {
+  padding: 0.8rem;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--mid);
+}
+
+.pri-option:hover { border-color: currentColor; }
+.pri-option.low { --c: var(--green); }
+.pri-option.medium { --c: var(--amber); }
+.pri-option.high { --c: var(--red); }
+.pri-option.selected { border-color: var(--c); color: var(--c); background: color-mix(in srgb, var(--c) 8%, transparent); }
+
+.pri-label { font-size: 0.72rem; font-weight: 400; margin-top: 0.2rem; color: var(--muted); }
+
+/* FILE UPLOAD */
+.upload-area {
+  border: 2px dashed var(--border);
+  border-radius: var(--radius-sm);
+  padding: 2rem;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  background: var(--bg);
+}
+
+.upload-area:hover { border-color: var(--teal); background: var(--teal-light); }
+.upload-area.dragover { border-color: var(--teal); background: var(--teal-light); }
+
+.upload-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+.upload-text { font-size: 0.85rem; color: var(--mid); }
+.upload-text strong { color: var(--teal); }
+.upload-hint { font-size: 0.75rem; color: var(--muted); margin-top: 0.3rem; }
+
+.uploaded-files { margin-top: 0.75rem; display: flex; flex-direction: column; gap: 0.4rem; }
+
+.uploaded-file {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8rem;
+  color: var(--mid);
+}
+
+.remove-file {
+  background: none; border: none;
+  color: var(--red); cursor: pointer; font-size: 0.9rem;
+  padding: 0 0.2rem;
+}
+
+/* SUBMIT BAR */
+.submit-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.submit-note {
+  font-size: 0.78rem;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.btn-submit {
+  background: var(--teal);
+  color: #fff;
+  border: none;
+  border-radius: 50px;
+  padding: 0.85rem 2.5rem;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex; align-items: center; gap: 0.5rem;
+  transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+
+.btn-submit:hover { background: #006575; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(0,123,138,0.3); }
+
+/* ── SUCCESS MODAL ── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(13,31,45,0.6);
+  backdrop-filter: blur(4px);
+  z-index: 200;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-overlay.show { display: flex; }
+
+.modal-box {
+  background: var(--surface);
+  border-radius: 20px;
+  padding: 3rem 2.5rem;
+  max-width: 440px;
+  width: 90%;
+  text-align: center;
+  animation: popIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.8); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.modal-icon {
+  width: 72px; height: 72px;
+  background: var(--green-light);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2rem;
+  margin: 0 auto 1.5rem;
+}
+
+.modal-id {
+  font-family: 'JetBrains Mono', monospace;
+  background: var(--teal-light);
+  color: var(--teal);
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  display: inline-block;
+  margin: 1rem 0;
+  letter-spacing: 1px;
+}
+
+.modal-box h2 { font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 800; color: var(--deep); margin-bottom: 0.5rem; }
+.modal-box p { color: var(--mid); font-size: 0.9rem; line-height: 1.6; }
+
+.modal-actions { margin-top: 1.8rem; display: flex; gap: 0.75rem; justify-content: center; }
+
+.btn-modal-primary {
+  background: var(--teal); color: #fff; border: none;
+  padding: 0.7rem 1.8rem; border-radius: 50px;
+  font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 0.88rem;
+  cursor: pointer; transition: background 0.2s;
+}
+
+.btn-modal-primary:hover { background: #006575; }
+
+.btn-modal-ghost {
+  background: none; color: var(--mid); border: 1px solid var(--border);
+  padding: 0.7rem 1.8rem; border-radius: 50px;
+  font-family: 'Outfit', sans-serif; font-weight: 600; font-size: 0.88rem;
+  cursor: pointer; transition: border-color 0.2s;
+}
+
+.btn-modal-ghost:hover { border-color: var(--teal); color: var(--teal); }
+
+/* ── TRACK COMPLAINTS ── */
+.track-search-bar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  gap: 1rem;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.track-search-bar .form-group { flex: 1; min-width: 200px; margin-bottom: 0; }
+
+.btn-search {
+  background: var(--teal);
+  color: #fff;
+  border: none;
+  padding: 0.7rem 1.8rem;
+  border-radius: var(--radius-sm);
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  font-size: 0.88rem;
+  cursor: pointer;
+  white-space: nowrap;
+  display: flex; align-items: center; gap: 0.5rem;
+  transition: background 0.2s;
+}
+
+.btn-search:hover { background: #006575; }
+
+/* COMPLAINT DETAIL CARD */
+.complaint-detail {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: none;
+}
+
+.complaint-detail.show { display: block; animation: fadeIn 0.3s ease; }
+
+.detail-header {
+  padding: 1.5rem 2rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.detail-id { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--teal); margin-bottom: 0.4rem; }
+.detail-title { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700; color: var(--deep); }
+
+.detail-body { padding: 2rem; }
+
+.detail-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 2rem; }
+
+.detail-field label { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; color: var(--muted); }
+.detail-field p { font-size: 0.9rem; color: var(--deep); font-weight: 500; margin-top: 0.3rem; }
+
+/* TIMELINE */
+.progress-track {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  position: relative;
+}
+
+.track-step {
+  display: flex;
+  gap: 1rem;
+  position: relative;
+  padding-bottom: 1.5rem;
+}
+
+.track-step:last-child { padding-bottom: 0; }
+
+.track-step::before {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 30px;
+  bottom: 0;
+  width: 2px;
+  background: var(--border);
+}
+
+.track-step:last-child::before { display: none; }
+.track-step.done::before { background: var(--green); }
+
+.step-circle {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+  z-index: 1;
+}
+
+.track-step.done .step-circle { background: var(--green); color: #fff; }
+.track-step.current .step-circle { background: var(--amber); color: #fff; animation: pulse 2s infinite; }
+.track-step.pending .step-circle { background: var(--bg); border: 2px solid var(--border); color: var(--muted); }
+
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(224,123,57,0.4); }
+  50% { box-shadow: 0 0 0 8px rgba(224,123,57,0); }
+}
+
+.step-content { padding-top: 0.4rem; }
+.step-name { font-weight: 600; font-size: 0.9rem; color: var(--deep); }
+.step-time { font-size: 0.75rem; color: var(--muted); margin-top: 0.2rem; }
+.step-note { font-size: 0.82rem; color: var(--mid); margin-top: 0.4rem; }
+
+/* ── HEALTH MONITORING ── */
+.health-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem; }
+
+.health-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.4rem;
+  transition: transform 0.2s;
+}
+
+.health-card:hover { transform: translateY(-2px); }
+
+.health-card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; }
+
+.health-label { font-size: 0.8rem; font-weight: 600; color: var(--mid); }
+
+.risk-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.2rem 0.6rem;
+  border-radius: 50px;
+}
+
+.risk-high { background: var(--red-light); color: var(--red); }
+.risk-medium { background: var(--amber-light); color: var(--amber); }
+.risk-low { background: var(--green-light); color: var(--green); }
+
+.health-value { font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 800; color: var(--deep); }
+.health-unit { font-size: 0.8rem; color: var(--muted); margin-top: 0.2rem; }
+
+.mini-bar { height: 4px; background: var(--bg); border-radius: 2px; margin-top: 0.8rem; overflow: hidden; }
+.mini-bar-fill { height: 100%; border-radius: 2px; transition: width 1s ease; }
+
+/* ALERT CARDS */
+.alerts-list { display: flex; flex-direction: column; gap: 0.8rem; }
+
+.alert-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.2rem 1.5rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  transition: border-color 0.2s;
+}
+
+.alert-card:hover { border-color: var(--teal); }
+
+.alert-icon {
+  width: 38px; height: 38px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.alert-card.red .alert-icon { background: var(--red-light); }
+.alert-card.amber .alert-icon { background: var(--amber-light); }
+.alert-card.green .alert-icon { background: var(--green-light); }
+
+.alert-title { font-weight: 600; font-size: 0.9rem; color: var(--deep); margin-bottom: 0.2rem; }
+.alert-desc { font-size: 0.82rem; color: var(--mid); line-height: 1.5; }
+.alert-meta { font-size: 0.72rem; color: var(--muted); margin-top: 0.4rem; display: flex; gap: 0.8rem; }
+
+/* ── MOBILE HAMBURGER ── */
+.hamburger {
+  display: none;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.4rem 0.6rem;
+  cursor: pointer;
+  font-size: 1rem;
+  color: var(--ink);
+}
+
+/* ── FORM VALIDATION ── */
+.field-error {
+  font-size: 0.75rem;
+  color: var(--red);
+  margin-top: 0.3rem;
+  display: none;
+}
+
+.form-input.error, .form-select.error, .form-textarea.error {
+  border-color: var(--red);
+  box-shadow: 0 0 0 3px rgba(192,57,43,0.1);
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .main { margin-left: 0; }
+  .hamburger { display: block; }
+  .stats-grid { grid-template-columns: repeat(2,1fr); }
+  .table-head, .table-row { grid-template-columns: 80px 1fr 100px 80px; }
+  .table-head > *:nth-child(4), .table-row > *:nth-child(4),
+  .table-head > *:nth-child(5), .table-row > *:nth-child(5) { display: none; }
+  .health-grid { grid-template-columns: 1fr 1fr; }
+  .detail-grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 600px) {
+  .stats-grid { grid-template-columns: 1fr; }
+  .form-row.two, .form-row.three { grid-template-columns: 1fr; }
+  .category-grid, .priority-grid { grid-template-columns: repeat(2,1fr); }
+  .health-grid { grid-template-columns: 1fr; }
+  .comparison-wrap { grid-template-columns: 1fr; }
+  .page { padding: 1rem; }
+  .topbar { padding: 1rem; }
+}
+
+/* ── OVERLAY for mobile sidebar ── */
+.sidebar-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 49;
+}
+
+.sidebar-overlay.show { display: block; }
+
+/* ── CHAR COUNTER ── */
+.char-counter { font-size: 0.72rem; color: var(--muted); text-align: right; margin-top: 0.25rem; }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">🏛️</div>
+    <div class="logo-name">CivicConnect</div>
+    <div class="logo-sub">Mira-Bhayandar Municipal</div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Overview</div>
+    <button class="nav-item active" onclick="showPage('dashboard', this)">
+      <span class="nav-icon">📊</span> Dashboard
+    </button>
+
+    <div class="nav-section-label">Grievances</div>
+    <button class="nav-item" onclick="showPage('submit', this)">
+      <span class="nav-icon">✍️</span> Submit Complaint
+    </button>
+    <button class="nav-item" onclick="showPage('track', this)">
+      <span class="nav-icon">🔍</span> Track Complaint
+    </button>
+    <button class="nav-item" onclick="showPage('mycomplaints', this)">
+      <span class="nav-icon">📋</span> My Complaints
+    </button>
+
+    <div class="nav-section-label">Health & Civic</div>
+    <button class="nav-item" onclick="showPage('health', this)">
+      <span class="nav-icon">🏥</span> Health Monitoring
+    </button>
+    <button class="nav-item" onclick="showPage('alerts', this)">
+      <span class="nav-icon">🔔</span> Civic Alerts
+      <span style="margin-left:auto;background:var(--red);color:#fff;font-size:0.65rem;padding:0.15rem 0.45rem;border-radius:50px;font-weight:700;">3</span>
+    </button>
+  </nav>
+
+  <div class="sidebar-footer">
+    <button class="emergency-btn" onclick="showEmergencyModal()">
+      🚨 Emergency Helpline: 1800-XXX-XXXX
+    </button>
+  </div>
+</aside>
+
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <button class="hamburger" onclick="toggleSidebar()">☰</button>
+      <div class="page-breadcrumb">
+        Mira-Bhayandar › <span id="breadcrumb">Dashboard</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button class="notif-btn" onclick="showPage('alerts', document.querySelector('.nav-item:nth-child(10)'))">
+        🔔
+        <span class="notif-dot"></span>
+      </button>
+      <div class="user-pill">
+        <div class="user-avatar">SC</div>
+        Citizen
+      </div>
+    </div>
+  </div>
+
+  <!-- ── DASHBOARD PAGE ── -->
+  <div class="page active" id="page-dashboard">
+    <div class="dash-header">
+      <h1>Welcome back 👋</h1>
+      <p>Here's the civic health overview for Mira-Bhayandar — Updated May 03, 2026</p>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card teal">
+        <div class="stat-icon">📝</div>
+        <div class="stat-value" id="totalCount">1,284</div>
+        <div class="stat-label">Total Complaints</div>
+        <div class="stat-change up">↑ 12% this month</div>
+      </div>
+      <div class="stat-card amber">
+        <div class="stat-icon">⏳</div>
+        <div class="stat-value">347</div>
+        <div class="stat-label">Pending Resolution</div>
+        <div class="stat-change down">↑ 8 new today</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-icon">✅</div>
+        <div class="stat-value">891</div>
+        <div class="stat-label">Resolved</div>
+        <div class="stat-change up">↑ 69% resolution rate</div>
+      </div>
+      <div class="stat-card blue">
+        <div class="stat-icon">⚡</div>
+        <div class="stat-value">2.4d</div>
+        <div class="stat-label">Avg. Response Time</div>
+        <div class="stat-change up">↓ 18% faster</div>
+      </div>
+    </div>
+
+    <!-- LIVE MAP -->
+    <div class="section-header">
+      <span class="section-title-sm">🗺️ Live Complaint Heatmap — Mira-Bhayandar</span>
+      <button class="view-all-btn" onclick="showPage('health', null)">Health Dashboard →</button>
+    </div>
+    <div class="map-placeholder" style="margin-bottom:2rem">
+      <div class="map-grid"></div>
+      <div class="heat-dot" style="width:120px;height:120px;background:rgba(192,57,43,0.6);top:20%;left:30%;"></div>
+      <div class="heat-dot" style="width:80px;height:80px;background:rgba(224,123,57,0.6);top:50%;left:55%;"></div>
+      <div class="heat-dot" style="width:60px;height:60px;background:rgba(224,123,57,0.5);top:65%;left:25%;"></div>
+      <div class="heat-dot" style="width:40px;height:40px;background:rgba(42,125,79,0.5);top:35%;left:70%;"></div>
+      <span class="map-pin" style="top:22%;left:32%">📍</span>
+      <span class="map-pin" style="top:52%;left:57%;animation-delay:0.5s">📍</span>
+      <span class="map-pin" style="top:67%;left:27%;animation-delay:1s">📍</span>
+      <div style="position:relative;z-index:2;text-align:center">
+        <div style="font-size:1.5rem;margin-bottom:0.5rem">🗺️</div>
+        <div style="font-weight:600;color:var(--ink)">Interactive Complaint Heatmap</div>
+        <div style="font-size:0.8rem;color:var(--muted);margin-top:0.3rem">Red zones indicate high complaint density</div>
+      </div>
+    </div>
+
+    <!-- RECENT COMPLAINTS -->
+    <div class="section-header">
+      <span class="section-title-sm">Recent Complaints</span>
+      <button class="view-all-btn" onclick="showPage('mycomplaints', null)">View all →</button>
+    </div>
+    <div class="complaints-table">
+      <div class="table-head">
+        <div>ID</div>
+        <div>Complaint</div>
+        <div>Category</div>
+        <div>Priority</div>
+        <div>Status</div>
+        <div>Logged</div>
+      </div>
+      <div class="table-row" onclick="showTrackDetail('MB-2026-0892')">
+        <div class="complaint-id">MB-0892</div>
+        <div><div class="complaint-title">Overflowing drain near Sector 7</div><div class="complaint-sub">Bhayandar East</div></div>
+        <div><span class="category-badge cat-sanitation">🗑️ Sanitation</span></div>
+        <div><span class="priority-badge pri-high">🔴 High</span></div>
+        <div><span class="status-badge status-progress"><span class="status-dot"></span>In Progress</span></div>
+        <div class="days-ago">2d ago</div>
+      </div>
+      <div class="table-row" onclick="showTrackDetail('MB-2026-0887')">
+        <div class="complaint-id">MB-0887</div>
+        <div><div class="complaint-title">Contaminated water supply</div><div class="complaint-sub">Mira Road</div></div>
+        <div><span class="category-badge cat-water">💧 Water</span></div>
+        <div><span class="priority-badge pri-high">🔴 High</span></div>
+        <div><span class="status-badge status-open"><span class="status-dot"></span>Open</span></div>
+        <div class="days-ago">3d ago</div>
+      </div>
+      <div class="table-row" onclick="showTrackDetail('MB-2026-0875')">
+        <div class="complaint-id">MB-0875</div>
+        <div><div class="complaint-title">Pothole on highway 8</div><div class="complaint-sub">Golden Nest</div></div>
+        <div><span class="category-badge cat-roads">🛣️ Roads</span></div>
+        <div><span class="priority-badge pri-medium">🟡 Medium</span></div>
+        <div><span class="status-badge status-resolved"><span class="status-dot"></span>Resolved</span></div>
+        <div class="days-ago">5d ago</div>
+      </div>
+      <div class="table-row">
+        <div class="complaint-id">MB-0861</div>
+        <div><div class="complaint-title">Street light outage</div><div class="complaint-sub">Kashimira</div></div>
+        <div><span class="category-badge cat-electricity">⚡ Electricity</span></div>
+        <div><span class="priority-badge pri-low">🟢 Low</span></div>
+        <div><span class="status-badge status-resolved"><span class="status-dot"></span>Resolved</span></div>
+        <div class="days-ago">7d ago</div>
+      </div>
+      <div class="table-row">
+        <div class="complaint-id">MB-0855</div>
+        <div><div class="complaint-title">Mosquito breeding site near park</div><div class="complaint-sub">Shanti Nagar</div></div>
+        <div><span class="category-badge cat-health">🏥 Health</span></div>
+        <div><span class="priority-badge pri-high">🔴 High</span></div>
+        <div><span class="status-badge status-progress"><span class="status-dot"></span>In Progress</span></div>
+        <div class="days-ago">8d ago</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SUBMIT COMPLAINT PAGE ── -->
+  <div class="page" id="page-submit">
+    <div class="dash-header">
+      <h1>Submit a Complaint</h1>
+      <p>Fill in the details below. Your complaint will be assigned a unique ID and routed to the relevant department.</p>
+    </div>
+
+    <div class="form-container">
+
+      <!-- STEP 1: Personal Info -->
+      <div class="form-card">
+        <div class="form-card-header">
+          <div class="step-number">1</div>
+          <div>
+            <h3>Personal Information</h3>
+            <p>Your contact details (kept confidential)</p>
+          </div>
+        </div>
+        <div class="form-body">
+          <div class="form-row two">
+            <div class="form-group">
+              <label class="form-label">Full Name <span class="required">*</span></label>
+              <input type="text" class="form-input" id="f-name" placeholder="e.g. Sujal Maharana">
+              <div class="field-error" id="err-name">Please enter your full name</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Mobile Number <span class="required">*</span></label>
+              <input type="tel" class="form-input" id="f-phone" placeholder="+91 XXXXX XXXXX" maxlength="15">
+              <div class="field-error" id="err-phone">Please enter a valid mobile number</div>
+            </div>
+          </div>
+          <div class="form-row two">
+            <div class="form-group">
+              <label class="form-label">Email Address</label>
+              <input type="email" class="form-input" id="f-email" placeholder="your@email.com">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Ward / Area <span class="required">*</span></label>
+              <select class="form-select" id="f-ward">
+                <option value="">Select your ward</option>
+                <option>Mira Road East</option>
+                <option>Mira Road West</option>
+                <option>Bhayandar East</option>
+                <option>Bhayandar West</option>
+                <option>Kashimira</option>
+                <option>Golden Nest</option>
+                <option>Navghar</option>
+                <option>Shanti Nagar</option>
+                <option>Uttan</option>
+                <option>Other</option>
+              </select>
+              <div class="field-error" id="err-ward">Please select your ward</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2: Complaint Category -->
+      <div class="form-card">
+        <div class="form-card-header">
+          <div class="step-number">2</div>
+          <div>
+            <h3>Complaint Category</h3>
+            <p>Select the type of civic issue</p>
+          </div>
+        </div>
+        <div class="form-body">
+          <div class="category-grid" id="categoryGrid">
+            <div class="cat-option" data-val="Sanitation & Waste" onclick="selectCategory(this)">
+              <span class="cat-option-icon">🗑️</span>Sanitation & Waste
+            </div>
+            <div class="cat-option" data-val="Water Supply" onclick="selectCategory(this)">
+              <span class="cat-option-icon">💧</span>Water Supply
+            </div>
+            <div class="cat-option" data-val="Public Health" onclick="selectCategory(this)">
+              <span class="cat-option-icon">🏥</span>Public Health
+            </div>
+            <div class="cat-option" data-val="Roads & Drainage" onclick="selectCategory(this)">
+              <span class="cat-option-icon">🛣️</span>Roads & Drainage
+            </div>
+            <div class="cat-option" data-val="Electricity" onclick="selectCategory(this)">
+              <span class="cat-option-icon">⚡</span>Electricity
+            </div>
+            <div class="cat-option" data-val="Mosquito / Vector" onclick="selectCategory(this)">
+              <span class="cat-option-icon">🦟</span>Mosquito / Vector
+            </div>
+            <div class="cat-option" data-val="Noise Pollution" onclick="selectCategory(this)">
+              <span class="cat-option-icon">🔊</span>Noise Pollution
+            </div>
+            <div class="cat-option" data-val="Air Quality" onclick="selectCategory(this)">
+              <span class="cat-option-icon">💨</span>Air Quality
+            </div>
+            <div class="cat-option" data-val="Other" onclick="selectCategory(this)">
+              <span class="cat-option-icon">📌</span>Other
+            </div>
+          </div>
+          <div class="field-error" id="err-category" style="margin-top:0.5rem">Please select a category</div>
+          <input type="hidden" id="f-category">
+        </div>
+      </div>
+
+      <!-- STEP 3: Complaint Details -->
+      <div class="form-card">
+        <div class="form-card-header">
+          <div class="step-number">3</div>
+          <div>
+            <h3>Complaint Details</h3>
+            <p>Describe the issue in detail</p>
+          </div>
+        </div>
+        <div class="form-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Complaint Title <span class="required">*</span></label>
+              <input type="text" class="form-input" id="f-title" placeholder="Short summary of the issue" maxlength="80">
+              <div class="field-error" id="err-title">Please enter a complaint title</div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Exact Location / Landmark <span class="required">*</span></label>
+              <input type="text" class="form-input" id="f-location" placeholder="e.g. Near Sai Baba Temple, Sector 7, Bhayandar East">
+              <div class="field-error" id="err-location">Please enter the location</div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Detailed Description <span class="required">*</span></label>
+              <textarea class="form-textarea" id="f-description" placeholder="Explain the problem — when it started, who is affected, what has happened so far..." maxlength="500" oninput="updateChar(this,'charCount',500)"></textarea>
+              <div class="char-counter"><span id="charCount">0</span>/500</div>
+              <div class="field-error" id="err-description">Please describe the issue</div>
+            </div>
+          </div>
+          <div class="form-row two">
+            <div class="form-group">
+              <label class="form-label">How long has this been ongoing?</label>
+              <select class="form-select" id="f-duration">
+                <option value="">Select duration</option>
+                <option>Less than a week</option>
+                <option>1–2 weeks</option>
+                <option>1 month</option>
+                <option>More than 1 month</option>
+                <option>Several months</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Estimated people affected</label>
+              <select class="form-select" id="f-affected">
+                <option value="">Select range</option>
+                <option>Just me (1)</option>
+                <option>A few (2–10)</option>
+                <option>A building (10–50)</option>
+                <option>A street / locality (50–200)</option>
+                <option>A ward / large area (200+)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 4: Priority -->
+      <div class="form-card">
+        <div class="form-card-header">
+          <div class="step-number">4</div>
+          <div>
+            <h3>Priority Level</h3>
+            <p>How urgent is this complaint?</p>
+          </div>
+        </div>
+        <div class="form-body">
+          <div class="priority-grid">
+            <div class="pri-option low" onclick="selectPriority(this,'Low')" id="pri-low">
+              <div>🟢 Low</div>
+              <div class="pri-label">Non-urgent, cosmetic issue</div>
+            </div>
+            <div class="pri-option medium" onclick="selectPriority(this,'Medium')" id="pri-medium">
+              <div>🟡 Medium</div>
+              <div class="pri-label">Affects daily routine</div>
+            </div>
+            <div class="pri-option high" onclick="selectPriority(this,'High')" id="pri-high">
+              <div>🔴 High</div>
+              <div class="pri-label">Health/safety risk</div>
+            </div>
+          </div>
+          <div class="field-error" id="err-priority" style="margin-top:0.5rem">Please select a priority level</div>
+          <input type="hidden" id="f-priority">
+        </div>
+      </div>
+
+      <!-- STEP 5: Evidence Upload -->
+      <div class="form-card">
+        <div class="form-card-header">
+          <div class="step-number">5</div>
+          <div>
+            <h3>Evidence / Photos</h3>
+            <p>Upload images or documents (optional but recommended)</p>
+          </div>
+        </div>
+        <div class="form-body">
+          <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()" ondragover="handleDragOver(event)" ondrop="handleDrop(event)" ondragleave="handleDragLeave(event)">
+            <div class="upload-icon">📸</div>
+            <div class="upload-text"><strong>Click to upload</strong> or drag & drop</div>
+            <div class="upload-hint">PNG, JPG, PDF up to 5MB each (max 3 files)</div>
+          </div>
+          <input type="file" id="fileInput" accept="image/*,.pdf" multiple style="display:none" onchange="handleFileSelect(this)">
+          <div class="uploaded-files" id="uploadedFiles"></div>
+        </div>
+      </div>
+
+      <!-- SUBMIT -->
+      <div class="submit-bar">
+        <div class="submit-note">🔒 Your information is encrypted and handled per GDPR guidelines</div>
+        <button class="btn-submit" onclick="submitComplaint()">
+          Submit Complaint →
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── TRACK COMPLAINT PAGE ── -->
+  <div class="page" id="page-track">
+    <div class="dash-header">
+      <h1>Track Complaint</h1>
+      <p>Enter your complaint ID or mobile number to check the status.</p>
+    </div>
+
+    <div class="track-search-bar">
+      <div class="form-group">
+        <label class="form-label">Complaint ID</label>
+        <input type="text" class="form-input" id="trackId" placeholder="e.g. MB-2026-0892" style="font-family:'JetBrains Mono',monospace">
+      </div>
+      <div style="display:flex;align-items:center;font-weight:600;color:var(--muted);padding-bottom:0.1rem">OR</div>
+      <div class="form-group">
+        <label class="form-label">Mobile Number</label>
+        <input type="tel" class="form-input" id="trackPhone" placeholder="+91 XXXXX XXXXX">
+      </div>
+      <button class="btn-search" onclick="trackComplaint()">🔍 Track</button>
+    </div>
+
+    <div class="complaint-detail" id="complaintDetail">
+      <div class="detail-header">
+        <div>
+          <div class="detail-id" id="d-id">MB-2026-0892</div>
+          <div class="detail-title" id="d-title">Overflowing drain near Sector 7</div>
+        </div>
+        <span class="status-badge status-progress" id="d-status"><span class="status-dot"></span>In Progress</span>
+      </div>
+      <div class="detail-body">
+        <div class="detail-grid">
+          <div class="detail-field">
+            <label>Category</label>
+            <p id="d-category">🗑️ Sanitation & Waste</p>
+          </div>
+          <div class="detail-field">
+            <label>Priority</label>
+            <p id="d-priority">🔴 High</p>
+          </div>
+          <div class="detail-field">
+            <label>Location</label>
+            <p id="d-location">Sector 7, Bhayandar East</p>
+          </div>
+          <div class="detail-field">
+            <label>Date Filed</label>
+            <p id="d-date">May 01, 2026</p>
+          </div>
+          <div class="detail-field">
+            <label>Department</label>
+            <p id="d-dept">Sanitation Dept.</p>
+          </div>
+          <div class="detail-field">
+            <label>Officer Assigned</label>
+            <p id="d-officer">Ravi Sharma</p>
+          </div>
+        </div>
+
+        <div style="border-top:1px solid var(--border);padding-top:1.5rem;margin-top:0.5rem">
+          <div class="section-title-sm" style="margin-bottom:1.2rem">📍 Resolution Timeline</div>
+          <div class="progress-track">
+            <div class="track-step done">
+              <div class="step-circle">✓</div>
+              <div class="step-content">
+                <div class="step-name">Complaint Received</div>
+                <div class="step-time">May 01, 2026 · 10:23 AM</div>
+                <div class="step-note">Your complaint has been registered. ID: MB-2026-0892</div>
+              </div>
+            </div>
+            <div class="track-step done">
+              <div class="step-circle">✓</div>
+              <div class="step-content">
+                <div class="step-name">Assigned to Department</div>
+                <div class="step-time">May 01, 2026 · 2:45 PM</div>
+                <div class="step-note">Forwarded to Sanitation Department — Officer: Ravi Sharma</div>
+              </div>
+            </div>
+            <div class="track-step current">
+              <div class="step-circle">⚙</div>
+              <div class="step-content">
+                <div class="step-name">Field Inspection Underway</div>
+                <div class="step-time">May 02, 2026 · 9:00 AM</div>
+                <div class="step-note">Field team dispatched. Inspection scheduled today.</div>
+              </div>
+            </div>
+            <div class="track-step pending">
+              <div class="step-circle">4</div>
+              <div class="step-content">
+                <div class="step-name">Repair / Action</div>
+                <div class="step-time">Estimated: May 05, 2026</div>
+              </div>
+            </div>
+            <div class="track-step pending">
+              <div class="step-circle">5</div>
+              <div class="step-content">
+                <div class="step-name">Resolved & Closed</div>
+                <div class="step-time">Pending</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MY COMPLAINTS PAGE ── -->
+  <div class="page" id="page-mycomplaints">
+    <div class="dash-header">
+      <h1>My Complaints</h1>
+      <p>All complaints submitted from your account.</p>
+    </div>
+
+    <div class="complaints-table">
+      <div class="table-head">
+        <div>ID</div>
+        <div>Complaint</div>
+        <div>Category</div>
+        <div>Priority</div>
+        <div>Status</div>
+        <div>Logged</div>
+      </div>
+      <div id="myComplaintsBody">
+        <div class="table-row">
+          <div class="complaint-id">MB-0892</div>
+          <div><div class="complaint-title">Overflowing drain near Sector 7</div><div class="complaint-sub">Bhayandar East</div></div>
+          <div><span class="category-badge cat-sanitation">🗑️ Sanitation</span></div>
+          <div><span class="priority-badge pri-high">🔴 High</span></div>
+          <div><span class="status-badge status-progress"><span class="status-dot"></span>In Progress</span></div>
+          <div class="days-ago">2d ago</div>
+        </div>
+        <div style="text-align:center;padding:3rem;color:var(--muted)" id="noComplaints" style="display:none">
+          <div style="font-size:2rem;margin-bottom:0.5rem">📋</div>
+          <div style="font-weight:600;color:var(--ink)">No more complaints</div>
+          <div style="font-size:0.85rem;margin-top:0.3rem">Submit a new complaint to see it here.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── HEALTH MONITORING PAGE ── -->
+  <div class="page" id="page-health">
+    <div class="dash-header">
+      <h1>Public Health Monitoring</h1>
+      <p>Real-time health indicators correlated with civic complaint data.</p>
+    </div>
+
+    <div class="health-grid">
+      <div class="health-card">
+        <div class="health-card-top">
+          <div class="health-label">🦟 Dengue Risk Index</div>
+          <span class="risk-badge risk-high">HIGH</span>
+        </div>
+        <div class="health-value">74</div>
+        <div class="health-unit">Risk score / 100 — Linked to 23 waterlogging complaints</div>
+        <div class="mini-bar"><div class="mini-bar-fill" style="width:74%;background:var(--red)"></div></div>
+      </div>
+      <div class="health-card">
+        <div class="health-card-top">
+          <div class="health-label">💧 Water Quality Index</div>
+          <span class="risk-badge risk-medium">MODERATE</span>
+        </div>
+        <div class="health-value">58</div>
+        <div class="health-unit">WQI score — 8 water contamination reports active</div>
+        <div class="mini-bar"><div class="mini-bar-fill" style="width:58%;background:var(--amber)"></div></div>
+      </div>
+      <div class="health-card">
+        <div class="health-card-top">
+          <div class="health-label">💨 Air Quality (AQI)</div>
+          <span class="risk-badge risk-medium">MODERATE</span>
+        </div>
+        <div class="health-value">112</div>
+        <div class="health-unit">AQI — Sensitive groups should limit outdoor activity</div>
+        <div class="mini-bar"><div class="mini-bar-fill" style="width:45%;background:var(--amber)"></div></div>
+      </div>
+      <div class="health-card">
+        <div class="health-card-top">
+          <div class="health-label">🗑️ Sanitation Score</div>
+          <span class="risk-badge risk-medium">MODERATE</span>
+        </div>
+        <div class="health-value">61%</div>
+        <div class="health-unit">Wards meeting sanitation standards — 4 red zones</div>
+        <div class="mini-bar"><div class="mini-bar-fill" style="width:61%;background:var(--amber)"></div></div>
+      </div>
+      <div class="health-card">
+        <div class="health-card-top">
+          <div class="health-label">🏥 OPD Footfall Trend</div>
+          <span class="risk-badge risk-high">WATCH</span>
+        </div>
+        <div class="health-value">↑ 18%</div>
+        <div class="health-unit">Increase in gastro-related OPD visits this week</div>
+        <div class="mini-bar"><div class="mini-bar-fill" style="width:80%;background:var(--red)"></div></div>
+      </div>
+      <div class="health-card">
+        <div class="health-card-top">
+          <div class="health-label">✅ Complaints Resolved</div>
+          <span class="risk-badge risk-low">GOOD</span>
+        </div>
+        <div class="health-value">89%</div>
+        <div class="health-unit">Health-related complaints resolved within 72 hours</div>
+        <div class="mini-bar"><div class="mini-bar-fill" style="width:89%;background:var(--green)"></div></div>
+      </div>
+    </div>
+
+    <div class="section-header">
+      <span class="section-title-sm">🏥 Health-Linked Civic Complaints (Active)</span>
+    </div>
+    <div class="alerts-list">
+      <div class="alert-card red">
+        <div class="alert-icon">🦟</div>
+        <div>
+          <div class="alert-title">Vector Breeding Alert — Shanti Nagar</div>
+          <div class="alert-desc">Stagnant water near B-wing reported by 7 residents. Correlated with 3x rise in dengue-related OPD visits from this area.</div>
+          <div class="alert-meta"><span>🏥 Linked to OPD data</span><span>📍 Shanti Nagar Ward</span><span>🕐 2 hours ago</span></div>
+        </div>
+      </div>
+      <div class="alert-card amber">
+        <div class="alert-icon">💧</div>
+        <div>
+          <div class="alert-title">Water Contamination — Mira Road East</div>
+          <div class="alert-desc">8 complaints about brown water supply received. Municipal lab testing underway. Residents advised to boil water before use.</div>
+          <div class="alert-meta"><span>🔬 Lab testing</span><span>📍 Mira Road East</span><span>🕐 1 day ago</span></div>
+        </div>
+      </div>
+      <div class="alert-card green">
+        <div class="alert-icon">✅</div>
+        <div>
+          <div class="alert-title">Fogging Operation Completed — Bhayandar West</div>
+          <div class="alert-desc">Mosquito fogging conducted across 6 sectors in response to civic complaints. Area marked safe. Follow-up in 7 days.</div>
+          <div class="alert-meta"><span>✅ Action taken</span><span>📍 Bhayandar West</span><span>🕐 3 days ago</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── ALERTS PAGE ── -->
+  <div class="page" id="page-alerts">
+    <div class="dash-header">
+      <h1>Civic Alerts</h1>
+      <p>Real-time civic advisories and health notifications for Mira-Bhayandar.</p>
+    </div>
+
+    <div class="alerts-list">
+      <div class="alert-card red">
+        <div class="alert-icon">🚨</div>
+        <div>
+          <div class="alert-title">URGENT: Cholera Precautionary Advisory</div>
+          <div class="alert-desc">Following reports of water contamination in Mira Road East, residents are advised to use only boiled or packaged water. Health centres on standby.</div>
+          <div class="alert-meta"><span>🏛️ MBMC Health Dept.</span><span>📅 May 03, 2026</span><span>⚠️ High Priority</span></div>
+        </div>
+      </div>
+      <div class="alert-card amber">
+        <div class="alert-icon">🦟</div>
+        <div>
+          <div class="alert-title">Dengue Watch: Shanti Nagar & Kashimira</div>
+          <div class="alert-desc">Rising civic complaints about waterlogging have been linked to increased dengue risk. Eliminate standing water. Use mosquito repellents.</div>
+          <div class="alert-meta"><span>🏛️ MBMC Malaria Dept.</span><span>📅 May 02, 2026</span><span>⚠️ Medium Priority</span></div>
+        </div>
+      </div>
+      <div class="alert-card amber">
+        <div class="alert-icon">🛣️</div>
+        <div>
+          <div class="alert-title">Road Maintenance: Bhayandar East Highway</div>
+          <div class="alert-desc">Road repair work scheduled for May 05–07. Residents advised to use alternate routes. Work to begin at 10 PM and continue overnight.</div>
+          <div class="alert-meta"><span>🏛️ Public Works Dept.</span><span>📅 May 01, 2026</span><span>ℹ️ Informational</span></div>
+        </div>
+      </div>
+      <div class="alert-card green">
+        <div class="alert-icon">✅</div>
+        <div>
+          <div class="alert-title">Water Supply Restored — Golden Nest Sector 3</div>
+          <div class="alert-desc">Water supply issue resolved after 14 civic complaints triggered priority action. Supply normalised as of May 01, 8:00 AM. Thank you for reporting.</div>
+          <div class="alert-meta"><span>🏛️ Water Supply Dept.</span><span>📅 May 01, 2026</span><span>✅ Resolved</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+</div>
+
+<!-- SUCCESS MODAL -->
+<div class="modal-overlay" id="successModal">
+  <div class="modal-box">
+    <div class="modal-icon">✅</div>
+    <h2>Complaint Submitted!</h2>
+    <p>Your complaint has been registered successfully. You will receive updates via SMS and email.</p>
+    <div class="modal-id" id="modalId">MB-2026-1285</div>
+    <p style="font-size:0.82rem;color:var(--muted)">Save this ID to track your complaint anytime.</p>
+    <div class="modal-actions">
+      <button class="btn-modal-primary" onclick="trackFromModal()">Track Complaint</button>
+      <button class="btn-modal-ghost" onclick="closeModal()">Done</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── NAVIGATION ──
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+
+  const labels = {
+    dashboard: 'Dashboard',
+    submit: 'Submit Complaint',
+    track: 'Track Complaint',
+    mycomplaints: 'My Complaints',
+    health: 'Health Monitoring',
+    alerts: 'Civic Alerts'
+  };
+  document.getElementById('breadcrumb').textContent = labels[id] || id;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  closeSidebar();
+}
+
+// ── SIDEBAR (mobile) ──
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarOverlay').classList.toggle('show');
+}
+
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('show');
+}
+
+// ── CATEGORY SELECTION ──
+let selectedCategory = '';
+function selectCategory(el) {
+  document.querySelectorAll('.cat-option').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedCategory = el.dataset.val;
+  document.getElementById('f-category').value = selectedCategory;
+  document.getElementById('err-category').style.display = 'none';
+}
+
+// ── PRIORITY SELECTION ──
+let selectedPriority = '';
+function selectPriority(el, val) {
+  document.querySelectorAll('.pri-option').forEach(p => p.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedPriority = val;
+  document.getElementById('f-priority').value = val;
+  document.getElementById('err-priority').style.display = 'none';
+}
+
+// ── CHAR COUNTER ──
+function updateChar(el, countId, max) {
+  document.getElementById(countId).textContent = el.value.length;
+}
+
+// ── FILE UPLOAD ──
+let uploadedFiles = [];
+
+function handleFileSelect(input) {
+  processFiles(Array.from(input.files));
+}
+
+function handleDragOver(e) {
+  e.preventDefault();
+  document.getElementById('uploadArea').classList.add('dragover');
+}
+
+function handleDragLeave(e) {
+  document.getElementById('uploadArea').classList.remove('dragover');
+}
+
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('uploadArea').classList.remove('dragover');
+  processFiles(Array.from(e.dataTransfer.files));
+}
+
+function processFiles(files) {
+  files.forEach(file => {
+    if (uploadedFiles.length >= 3) return;
+    if (file.size > 5 * 1024 * 1024) { alert('File too large (max 5MB): ' + file.name); return; }
+    uploadedFiles.push(file.name);
+    renderUploadedFiles();
+  });
+}
+
+function renderUploadedFiles() {
+  const container = document.getElementById('uploadedFiles');
+  container.innerHTML = uploadedFiles.map((name, i) => `
+    <div class="uploaded-file">
+      <span>📎 ${name}</span>
+      <button class="remove-file" onclick="removeFile(${i})">✕</button>
+    </div>
+  `).join('');
+}
+
+function removeFile(i) {
+  uploadedFiles.splice(i, 1);
+  renderUploadedFiles();
+}
+
+// ── FORM VALIDATION & SUBMIT ──
+function setError(id, show) {
+  const el = document.getElementById('err-' + id);
+  const inp = document.getElementById('f-' + id);
+  if (el) el.style.display = show ? 'block' : 'none';
+  if (inp) { show ? inp.classList.add('error') : inp.classList.remove('error'); }
+}
+
+function submitComplaint() {
+  let valid = true;
+
+  const name = document.getElementById('f-name').value.trim();
+  const phone = document.getElementById('f-phone').value.trim();
+  const ward = document.getElementById('f-ward').value;
+  const title = document.getElementById('f-title').value.trim();
+  const location = document.getElementById('f-location').value.trim();
+  const desc = document.getElementById('f-description').value.trim();
+  const category = document.getElementById('f-category').value;
+  const priority = document.getElementById('f-priority').value;
+
+  setError('name', !name); if (!name) valid = false;
+  setError('phone', !phone || phone.replace(/\D/g,'').length < 10); if (!phone || phone.replace(/\D/g,'').length < 10) valid = false;
+  setError('ward', !ward); if (!ward) valid = false;
+  setError('title', !title); if (!title) valid = false;
+  setError('location', !location); if (!location) valid = false;
+  setError('description', !desc); if (!desc) valid = false;
+
+  if (!category) { document.getElementById('err-category').style.display = 'block'; valid = false; }
+  if (!priority) { document.getElementById('err-priority').style.display = 'block'; valid = false; }
+
+  if (!valid) {
+    document.querySelector('.form-input.error, .form-select.error, .form-textarea.error')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+
+  // Generate complaint ID
+  const count = parseInt(document.getElementById('totalCount').textContent.replace(/,/g,'')) + 1;
+  const newId = 'MB-2026-' + String(count).padStart(4, '0');
+  document.getElementById('totalCount').textContent = count.toLocaleString();
+  document.getElementById('modalId').textContent = newId;
+
+  // Add to my complaints
+  addToMyComplaints(newId, title, category, priority, ward);
+
+  // Show modal
+  document.getElementById('successModal').classList.add('show');
+
+  // Reset form
+  resetForm();
+}
+
+function addToMyComplaints(id, title, cat, priority, ward) {
+  const catMap = {
+    'Sanitation & Waste': 'cat-sanitation', 'Water Supply': 'cat-water',
+    'Public Health': 'cat-health', 'Roads & Drainage': 'cat-roads',
+    'Electricity': 'cat-electricity'
+  };
+  const priMap = { 'Low': 'pri-low', 'Medium': 'pri-medium', 'High': 'pri-high' };
+  const emoMap = {
+    'Sanitation & Waste': '🗑️', 'Water Supply': '💧', 'Public Health': '🏥',
+    'Roads & Drainage': '🛣️', 'Electricity': '⚡', 'Mosquito / Vector': '🦟',
+    'Noise Pollution': '🔊', 'Air Quality': '💨', 'Other': '📌'
+  };
+
+  const shortId = 'MB-' + id.split('-')[2];
+  const row = document.createElement('div');
+  row.className = 'table-row';
+  row.innerHTML = `
+    <div class="complaint-id">${shortId}</div>
+    <div><div class="complaint-title">${title}</div><div class="complaint-sub">${ward}</div></div>
+    <div><span class="category-badge ${catMap[cat] || 'cat-other'}">${emoMap[cat] || '📌'} ${cat}</span></div>
+    <div><span class="priority-badge pri-${priority.toLowerCase()}">${priority === 'High' ? '🔴' : priority === 'Medium' ? '🟡' : '🟢'} ${priority}</span></div>
+    <div><span class="status-badge status-open"><span class="status-dot"></span>Open</span></div>
+    <div class="days-ago">Just now</div>
+  `;
+  const body = document.getElementById('myComplaintsBody');
+  body.insertBefore(row, body.firstChild);
+}
+
+function resetForm() {
+  ['f-name','f-phone','f-email','f-title','f-location','f-description'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.value = ''; el.classList.remove('error'); }
+  });
+  ['f-ward','f-duration','f-affected'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  document.querySelectorAll('.cat-option').forEach(c => c.classList.remove('selected'));
+  document.querySelectorAll('.pri-option').forEach(p => p.classList.remove('selected'));
+  document.getElementById('f-category').value = '';
+  document.getElementById('f-priority').value = '';
+  document.getElementById('charCount').textContent = '0';
+  uploadedFiles = [];
+  renderUploadedFiles();
+  selectedCategory = '';
+  selectedPriority = '';
+}
+
+function closeModal() {
+  document.getElementById('successModal').classList.remove('show');
+}
+
+function trackFromModal() {
+  closeModal();
+  const id = document.getElementById('modalId').textContent;
+  showPage('track', null);
+  document.getElementById('trackId').value = id;
+  setTimeout(() => trackComplaint(), 100);
+}
+
+// ── TRACK COMPLAINT ──
+const sampleComplaints = {
+  'mb-2026-0892': {
+    id: 'MB-2026-0892', title: 'Overflowing drain near Sector 7',
+    status: 'progress', category: '🗑️ Sanitation & Waste', priority: '🔴 High',
+    location: 'Sector 7, Bhayandar East', date: 'May 01, 2026',
+    dept: 'Sanitation Dept.', officer: 'Ravi Sharma'
+  },
+  'mb-2026-0887': {
+    id: 'MB-2026-0887', title: 'Contaminated water supply',
+    status: 'open', category: '💧 Water Supply', priority: '🔴 High',
+    location: 'Mira Road Main Road', date: 'Apr 30, 2026',
+    dept: 'Water Supply Dept.', officer: 'Pending Allocation'
+  },
+  'mb-2026-0875': {
+    id: 'MB-2026-0875', title: 'Pothole on highway 8',
+    status: 'resolved', category: '🛣️ Roads & Drainage', priority: '🟡 Medium',
+    location: 'Highway 8, Golden Nest', date: 'Apr 28, 2026',
+    dept: 'Public Works Dept.', officer: 'Sunil Patil'
+  }
+};
+
+function trackComplaint() {
+  const input = (document.getElementById('trackId').value || '').trim().toLowerCase().replace(/\s/g,'');
+  const detail = document.getElementById('complaintDetail');
+
+  const data = sampleComplaints[input];
+  if (data) {
+    showDetailCard(data);
+  } else if (input.length > 3) {
+    // Show generic open state for any new ID
+    showDetailCard({
+      id: input.toUpperCase(), title: 'Your Complaint',
+      status: 'open', category: '📌 Civic Issue', priority: '🟡 Medium',
+      location: 'As submitted', date: new Date().toLocaleDateString('en-IN',{year:'numeric',month:'long',day:'numeric'}),
+      dept: 'Under Review', officer: 'Pending Allocation'
+    });
+  } else {
+    detail.classList.remove('show');
+    alert('Please enter a valid Complaint ID (e.g. MB-2026-0892)');
+  }
+}
+
+function showDetailCard(data) {
+  document.getElementById('d-id').textContent = data.id;
+  document.getElementById('d-title').textContent = data.title;
+  document.getElementById('d-category').textContent = data.category;
+  document.getElementById('d-priority').textContent = data.priority;
+  document.getElementById('d-location').textContent = data.location;
+  document.getElementById('d-date').textContent = data.date;
+  document.getElementById('d-dept').textContent = data.dept;
+  document.getElementById('d-officer').textContent = data.officer;
+
+  const statusEl = document.getElementById('d-status');
+  statusEl.className = 'status-badge';
+  if (data.status === 'open') { statusEl.classList.add('status-open'); statusEl.innerHTML = '<span class="status-dot"></span>Open'; }
+  else if (data.status === 'progress') { statusEl.classList.add('status-progress'); statusEl.innerHTML = '<span class="status-dot"></span>In Progress'; }
+  else { statusEl.classList.add('status-resolved'); statusEl.innerHTML = '<span class="status-dot"></span>Resolved'; }
+
+  document.getElementById('complaintDetail').classList.add('show');
+  document.getElementById('complaintDetail').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function showTrackDetail(id) {
+  showPage('track', null);
+  document.getElementById('trackId').value = id;
+  setTimeout(() => trackComplaint(), 150);
+}
+
+// ── EMERGENCY MODAL ──
+function showEmergencyModal() {
+  alert('Emergency Helpline: 1800-222-4567\nAmbulance: 108\nFire: 101\nPolice: 100\n\nFor life-threatening civic health emergencies, call immediately.');
+}
+</script>
+</body>
+</html>
